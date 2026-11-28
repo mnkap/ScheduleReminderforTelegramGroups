@@ -26,7 +26,7 @@ Set these constants at the top of `Code.gs` before running:
 2. Paste the script, update the configuration constants, and approve permissions when prompted.
 3. Open **Triggers → Add Trigger** and attach `sendCleaningReminders` to a daily **Time-driven** trigger for automated notifications. Run `broadcastFileToGroup` manually (or on a monthly trigger) whenever a new schedule file is ready.
 
-# Floor Cleaning Rotation Tracker (Google Sheets)
+## Floor Cleaning Rotation Tracker (Google Sheets)
 
 An automated Google Sheets schedule that rotates daily room cleaning duties across Floors 2–12. Each floor's assigned room shifts forward by one each day of the month and loops cleanly through rooms `01`–`28` without manual updates.
 
