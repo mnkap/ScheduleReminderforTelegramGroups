@@ -1,43 +1,39 @@
-Daily Floor Cleaning Rotation (Google Sheets)
-An automated Google Sheets tracker that calculates which room is responsible for cleaning each day across Floors 2–12. Each floor rotates automatically through rooms `01`–`28` based on the current day of the month, without manual updates.
-Sheet Structure
-Column	Header	Type	Description
-A	`Floor Name`	Text	Floor label (`Floor 2` through `Floor 12`).
-B	`Group ID`	Text / ID	Optional identifier for the floor's chat group or notification channel.
-C	`Start Room`	Number	Base starting room number for each floor (e.g., `204`, `304`, …, `1204`).
-D	`Cleaning Today`	Formula	Auto-calculated room number assigned for today (e.g., `203`, `303`, …, `1203`).
-Sample Table (Day 28 of the Month)
-Floor Name	Group ID	Start Room	Cleaning Today
-Floor 2		204	203
-Floor 3		304	303
-Floor 4		404	403
-Floor 5		504	503
-Floor 6		604	603
-Floor 7		704	703
-Floor 8		804	803
-Floor 9		904	903
-Floor 10		1004	1003
-Floor 11		1104	1103
-Floor 12		1204	1203
-Rotation Formula (`D2:D12`)
-Enter the following formula in `D2` and drag it down through `D12`:
+# Floor Cleaning Rotation Tracker (Google Sheets)
+
+An automated Google Sheets schedule that rotates daily room cleaning duties across Floors 2–12. Each floor's assigned room shifts forward by one each day of the month and loops cleanly through rooms `01`–`28` without manual updates.
+
+## Sheet Structure
+
+| Column | Header | Type | Description |
+| :--- | :--- | :--- | :--- |
+| **A** | `Floor Name` | Text | Floor label (`Floor 2` through `Floor 12`). |
+| **B** | `Group ID` | Number | Chat or group identifier associated with each floor (e.g., `-1002374515897`). |
+| **C** | `Start Room` | Number / Text | Starting anchor room for the floor (`201`–`901`, `1001`–`1201`). |
+| **D** | `Cleaning Today` | Formula | Auto-calculated room assigned for today's date. |
+
+## Rotation Formula (`D2:D12`)
+
 ```excel
 =IF(C2=""; ""; LEFT(C2; LEN(C2)-2) & TEXT(MOD(VALUE(RIGHT(C2; 2)) + DAY(TODAY()) - 2; 28) + 1; "00"))
 ```
-How It Works
-Blank Handling (`IF`): Returns an empty string (`""`) if `Start Room` (`C2`) is blank, preventing `#VALUE!` errors on unused rows.
-Floor Prefix (`LEFT` & `LEN`): Extracts everything except the last two digits. This automatically handles both 3-digit rooms (`204` → `"2"`) and 4-digit rooms (`1004` → `"10"`).
-28-Room Daily Cycle (`RIGHT`, `VALUE`, `DAY(TODAY())`, `MOD`): Extracts the last two digits of `Start Room`, shifts the number forward by the current day of the month, and wraps it around a `01`–`28` cycle using `MOD(...; 28) + 1`.
-Formatting (`TEXT` & `&`): Pads single-digit room numbers with a leading zero (`"00"`) and joins them back to the floor prefix (e.g., `"2"` + `"03"` → `"203"`).
-Rotation Examples (`Start Room` = `204` and `1004`)
-Day of Month (`DAY(TODAY())`)	Floor 2 (`204`)	Floor 10 (`1004`)	Notes
-1	`204`	`1004`	Matches `Start Room`
-10	`213`	`1013`	Shifted forward by 9 days
-25	`228`	`1028`	Reaches room `28`
-26	`201`	`1001`	Wraps back to room `01`
-28	`203`	`1003`	Continues sequentially (as shown in sheet)
-Setup & Notes
-Room Count per Floor: The formula assumes 28 rooms per floor (`01`–`28`). If a floor has a different number of rooms, change `28` inside `MOD(...; 28)` to match.
-Locale Syntax: Semicolons (`;`) are used for European/CIS Google Sheets locales. Replace `;` with commas (`,`) if your spreadsheet uses a US/UK locale.
-Output Format: Because the formula concatenates text with `&`, values in `Cleaning Today` are formatted as text strings (left-aligned by default).
-Month Transitions: Because the shift is calculated from `DAY(TODAY())`, the schedule resets to `Start Room` on the 1st of each month.
+
+### How It Works
+
+1. **Blank Check (`IF(C2=""; ""; ...)`):** Leaves the cell empty if `Start Room` is blank to prevent `#VALUE!` errors.
+2. **Floor Prefix (`LEFT(C2; LEN(C2)-2)`):** Keeps all leading digits except the last two, allowing the same formula to handle both 3-digit rooms (`201` → `"2"`) and 4-digit rooms (`1001` → `"10"`).
+3. **28-Room Rotation (`MOD(VALUE(RIGHT(C2; 2)) + DAY(TODAY()) - 2; 28) + 1`):** Extracts the last two digits as a number, shifts it forward by `DAY(TODAY()) - 1`, and wraps the result within `1`–`28`.
+4. **Formatting (`TEXT(...; "00")`):** Pads single-digit room numbers with a leading zero (e.g., `1` → `"01"`) and joins them back to the floor prefix with `&`.
+
+## Example Output
+
+| `Floor Name` (`A`) | `Start Room` (`C`) | Day 1 (`DAY = 1`) | Day 19 (`DAY = 19`) | Day 28 (`DAY = 28`) | Day 29 (`DAY = 29`) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `Floor 2` | `201` | `201` | `219` | `228` | `201` |
+| `Floor 10` | `1001` | `1001` | `1019` | `1028` | `1001` |
+| `Floor 12` | `1201` | `1201` | `1219` | `1228` | `1201` |
+
+## Notes
+
+- **Room count:** Change `28` inside `MOD(...; 28)` if a floor has a different number of rooms.
+- **Locale syntax:** The formula uses semicolons (`;`) for European/CIS Google Sheets locales. Replace `;` with `,` for US/UK spreadsheets.
+- **Month transitions:** Because the offset uses `DAY(TODAY())`, every floor resets to its `Start Room` on the 1st of each month.
