@@ -1,3 +1,31 @@
+## Telegram Bot Automation (Google Apps Script)
+
+Automates daily cleaning reminders and schedule broadcasts to each floor's Telegram group using the `Reminder` sheet.
+
+### Functions
+
+| Function | Description | Telegram Endpoint |
+| :--- | :--- | :--- |
+| `sendCleaningReminders()` | Reads `Floor Name` (Col `A`), `Group ID` (Col `B`), and `Cleaning Today` (Col `D`), then sends a daily reminder message to each group. | `/sendMessage` |
+| `broadcastFileToGroup()` | Fetches a schedule file from Google Drive and sends it as a document attachment with a caption to every group listed in Column `B`. | `/sendDocument` |
+
+Both functions ignore rows with blank `Group ID` cells and wrap requests in `try/catch` blocks so a single failed delivery does not interrupt the remaining groups.
+
+### Configuration
+
+Set these constants at the top of `Code.gs` before running:
+
+- **`BOT_TOKEN`:** Telegram bot token from `@BotFather` (store in **Project Settings → Script Properties** instead of hardcoding in public repos).
+- **`SPREADSHEET_ID`:** ID from the Google Sheet URL (`/d/<SPREADSHEET_ID>/edit`) used by `SpreadsheetApp` to read recipient group IDs.
+- **`FILE_ID`:** ID from the Google Drive file URL (`/d/<FILE_ID>/view`) fetched via `DriveApp` for broadcasting. To send the spreadsheet itself as a PDF, reuse `SPREADSHEET_ID` with `file.getAs("application/pdf")`.
+- **`SHEET_NAME`:** Target tab name containing the floor list (default: `"Reminder"`).
+
+### Quick Setup
+
+1. Open the spreadsheet and navigate to **Extensions → Apps Script**.
+2. Paste the script, update the configuration constants, and approve permissions when prompted.
+3. Open **Triggers → Add Trigger** and attach `sendCleaningReminders` to a daily **Time-driven** trigger for automated notifications. Run `broadcastFileToGroup` manually (or on a monthly trigger) whenever a new schedule file is ready.
+
 # Floor Cleaning Rotation Tracker (Google Sheets)
 
 An automated Google Sheets schedule that rotates daily room cleaning duties across Floors 2–12. Each floor's assigned room shifts forward by one each day of the month and loops cleanly through rooms `01`–`28` without manual updates.
